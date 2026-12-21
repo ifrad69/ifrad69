@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bKash Merchant Portal - Mam Communication</title>
+
+  <!-- Google Fonts: Inter & Hind Siliguri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bkash: {
+              DEFAULT: '#E2136E',
+              dark: '#B80F58',
+              light: '#FCE7F1',
+              soft: '#FDF2F8'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Hind Siliguri', 'system-ui', 'sans-serif'],
+            bangla: ['Hind Siliguri', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <!-- Firebase v10 Compat SDK CDN -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      transition: background-color 0.2s ease;
+    }
+    body.employees-theme {
+      background-color: #FBF6F8;
+    }
+    .font-bangla {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #idCardModal, #idCardPrintable, #idCardPrintable * {
+        visibility: visible !important;
+      }
+      #idCardModal {
+        position: fixed !important;
+        inset: 0 !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: center !important;
+      }
+      #idCardPrintable {
+        box-shadow: none !important;
+        border: 1px solid #E2E8F0 !important;
+        margin-top: 20px !important;
+        max-width: 390px !important;
+        width: 100% !important;
+        page-break-inside: avoid;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Public Header -->
+  <header id="publicHeader" class="sticky top-0 z-40 h-16 bg-bkash text-white shadow-md">
+    <div class="max-w-5xl mx-auto h-full px-4 flex items-center justify-between gap-3">
+      <button type="button" id="brandHomeBtn" class="flex items-center gap-3 text-left min-w-0 focus:outline-none">
+        <div class="bg-[#222222] w-10 h-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+          <img id="headerLogoImg" alt="bKash Merchant logo" class="w-8 h-8 object-contain" />
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="hdrSiteTitle" class="font-bold text-base leading-tight truncate">bKash Merchant</span>
+            <span class="text-[9px] font-bold tracking-wider uppercase bg-white/20 px-1.5 py-0.5 rounded">PORTAL</span>
+          </div>
+          <p id="hdrSubtitle" class="text-[11px] text-white/90 truncate">Mam Communication • Kotwali Thana, Chattogram</p>
+        </div>
+      </button>
+
+      <div class="relative shrink-0">
+        <button type="button" id="menuToggleBtn" aria-label="Toggle Menu" class="w-10 h-10 rounded-xl bg-white/20 hover:bg-white/30 active:scale-95 transition flex items-center justify-center">
+          <i data-lucide="menu" class="w-5 h-5 text-white"></i>
+        </button>
+
+        <!-- STRICTLY ONLY two items in dropdown menu -->
+        <div id="headerDropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-100 py-1.5 overflow-hidden z-50">
+          <button type="button" data-nav="home" class="nav-menu-item w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-bkash-soft hover:text-bkash transition font-bangla text-left">
+            <i data-lucide="home" class="w-4 h-4"></i>
+            <span>Home Page (হোম পেজ)</span>
+          </button>
+          <div class="border-t border-slate-100"></div>
+          <button type="button" data-nav="employees" class="nav-menu-item w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-bkash-soft hover:text-bkash transition font-bangla text-left">
+            <i data-lucide="id-card" class="w-4 h-4"></i>
+            <span>Employee List (এমপ্লয়ি লিস্ট)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View Container -->
+  <main id="appMain" class="flex-1 w-full"></main>
+
+  <!-- Public Footer -->
+  <footer id="publicFooter" class="bg-slate-900 text-xs py-6 text-center px-4 mt-10">
+    <p id="ftrLine1" class="font-medium text-slate-300">bKash Merchant Field Operations • Mam Communication</p>
+    <p id="ftrLine2" class="text-slate-400 mt-1">Kotwali Thana, Chattogram</p>
+    <p class="mt-2 font-medium text-slate-300">deployed by Irfadul Islam</p>
+  </footer>
+
+  <!-- Date-wise Calendar Modal -->
+  <div id="calendarModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-100 overflow-hidden">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <i data-lucide="calendar-days" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="calSheetTitle" class="font-bold text-slate-900 text-base truncate">Sheet History</h3>
+            <p class="text-[11px] text-slate-500">Green dates indicate an updated sheet</p>
+          </div>
+        </div>
+        <button type="button" id="calCloseBtn" aria-label="Close Calendar" class="w-9 h-9 rounded-xl hover:bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <button type="button" id="calPrevMonth" class="w-9 h-9 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-700">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <span id="calMonthLabel" class="font-bold text-slate-900 text-sm">Month Year</span>
+          <button type="button" id="calNextMonth" class="w-9 h-9 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-700">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+
+        <div id="calGrid" class="grid grid-cols-7 gap-1.5"></div>
+
+        <div class="flex items-center justify-between pt-1">
+          <div class="flex items-center gap-2 text-xs text-slate-500">
+            <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+            <span>Updated Sheet</span>
+          </div>
+          <button type="button" id="calTodayBtn" class="px-3 py-1.5 rounded-xl border border-bkash/30 text-bkash bg-bkash-soft hover:bg-bkash-light text-xs font-bold font-bangla transition">
+            Today (আজকে)
+          </button>
+        </div>
+
+        <div id="calBottomCard" class="rounded-2xl border p-3.5 flex items-center justify-between gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Digital ID Card Modal -->
+  <div id="idCardModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm p-4 overflow-y-auto flex items-center justify-center">
+    <div id="idCardPrintable" class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden my-auto border border-slate-100">
+      <div id="idCardBody"></div>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal -->
+  <div id="deleteConfirmModal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 mx-auto flex items-center justify-center">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 id="delConfirmTitle" class="font-bold text-slate-900 text-lg">Confirm Delete</h3>
+        <p id="delConfirmMsg" class="text-sm text-slate-500 mt-1">Are you sure you want to remove this item?</p>
+      </div>
+      <div class="flex items-center gap-2.5 pt-2">
+        <button type="button" id="delCancelBtn" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50">Cancel</button>
+        <button type="button" id="delAcceptBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastWrap" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none"></div>
+
+  <script>
+    /* =====================================================================
+       DUAL MODE CONFIGURATION
+       Leave keys empty for Local Mode (localStorage + salted SHA-256 auth).
+       Fill all keys to enable Live Cloud Mode (Firestore + Auth + Storage).
+       ===================================================================== */
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const IS_CLOUD_MODE = Boolean(
+      FIREBASE_CONFIG.apiKey &&
+      FIREBASE_CONFIG.projectId &&
+      FIREBASE_CONFIG.appId
+    );
+
+    const STORAGE_DATA_KEY = "bkash_mam_portal_data_v1";
+    const STORAGE_AUTH_KEY = "bkash_mam_admin_auth_v1";
+
+    const ALL_ROLES = ["GM", "ZM", "AM", "TM", "OM", "MDS", "MDO"];
+    const ABOVE_TM_ROLES = ["GM", "ZM", "AM", "TM"];
+    const ROLE_DESIGNATIONS = {
+      GM: "General Manager",
+      ZM: "Zonal Manager",
+      AM: "Area Manager",
+      TM: "Territory Manager",
+      OM: "Operation Manager",
+      MDS: "MDS / Supervisor",
+      MDO: "Merchant Development Officer"
+    };
+
+    // Crisp origami bird logo as inline SVG data URL (NOT "bK" text)
+    const ORIGAMI_BIRD_DATA_URL =
+      "data:image/svg+xml;charset=UTF-8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+          <polygon points="18,22 52,42 36,62" fill="#FFFFFF"/>
+          <polygon points="52,42 86,28 58,56" fill="#F1F5F9"/>
+          <polygon points="52,42 58,56 36,62" fill="#CBD5E1"/>
+          <polygon points="36,62 58,56 46,82" fill="#FFFFFF"/>
+          <polygon points="58,56 76,68 46,82" fill="#E2E8F0"/>
+          <polygon points="12,34 36,62 24,48" fill="#E2E8F0"/>
+        </svg>`
+      );
+
+    // Local-timezone date helpers
+    function getLocalDateStr(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getOffsetDateStr(offsetDays) {
+      const dt = new Date();
+      dt.setDate(dt.getDate() + offsetDays);
+      return getLocalDateStr(dt);
+    }
+
+    function formatShortDate(dateStr) {
+      const parts = String(dateStr || "").split("-");
+      if (parts.length !== 3) return dateStr || "";
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const mIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
+      const day = parseInt(parts[2], 10);
+      return `${day} ${months[mIdx]}`;
+    }
+
+    function formatValidityText(validFrom, validTo) {
+      const f = (validFrom || "").trim();
+      const t = (validTo || "").trim();
+      if (!f && !t) return "";
+      if (f && !t) return `মেয়াদ শুরু: ${f}`;
+      if (!f && t) return `মেয়াদ শেষ: ${t}`;
+      return `মেয়াদ: ${f} → ${t}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (/^(https?:\/\/|data:image\/)/i.test(s)) return s;
+      return `https://${s}`;
+    }
+
+    function isAboveTm(role) {
+      return ABOVE_TM_ROLES.includes(String(role || "").toUpperCase());
+    }
+
+    function createDefaultData() {
+      const today = getLocalDateStr();
+      const yesterday = getOffsetDateStr(-1);
+
+      const defaultSheets = [
+        { id: "daily-kpi", name: "Daily KPI Report Sheet", baseUrl: "https://docs.google.com/spreadsheets/d/1DailyKPIReportDemo" },
+        { id: "target-ach", name: "Target & Achievement Sheet", baseUrl: "https://docs.google.com/spreadsheets/d/1TargetAchievementDemo" },
+        { id: "mtd-acq", name: "MTD Acquisition Tracker", baseUrl: "https://docs.google.com/spreadsheets/d/1MTDAcquisitionDemo" },
+        { id: "payment-vol", name: "Payment Volume Summary", baseUrl: "https://docs.google.com/spreadsheets/d/1PaymentVolumeDemo" },
+        { id: "active-merch", name: "Active Merchant List", baseUrl: "https://docs.google.com/spreadsheets/d/1ActiveMerchantListDemo" }
+      ];
+
+      const sheetHistory = {};
+      defaultSheets.forEach((s) => {
+        sheetHistory[s.id] = {
+          [today]: `${s.baseUrl}?date=${today}`,
+          [yesterday]: `${s.baseUrl}?date=${yesterday}`
+        };
+      });
+
+      return {
+        branding: {
+          title: "bKash Merchant",
+          distribution: "Mam Communication",
+          area: "Kotwali Thana, Chattogram",
+          tagline: "বিকাশ মার্চেন্ট ফিল্ড অপারেশনস ম্যানেজমেন্ট পোর্টাল"
+        },
+        guidelines: [
+          {
+            id: "g-1",
+            title: "মার্চেন্ট ক্যাশব্যাক ক্যাম্পেইন (D1 কোড)",
+            details: "মার্চেন্টের ক্ষেত্রে ৳১,২০০ লেনদেন করলে এবং D1 কোড ব্যবহার করে বিকাশ টু বিকাশ পেমেন্ট করলে গ্রাহক পাবেন ৳১০০ ডিসকাউন্ট!",
+            publishDate: "2026-12-10",
+            validFrom: "2026-12-10",
+            validTo: "2026-12-31",
+            link: "https://www.bkash.com/en/campaign",
+            imageUrl: ""
+          },
+          {
+            id: "g-2",
+            title: "ডেইলি অ্যাক্টিভ মার্চেন্ট ও পেমেন্ট গাইডলাইন",
+            details: "সকল এমডিওকে প্রতিদিন ন্যূনতম ১০টি মার্চেন্ট ভিজিট করে মোবাইল অ্যাপস লগইন ও ইলেকট্রিসিটি বিল পেমেন্ট এনসিওর করতে হবে।",
+            publishDate: "2026-12-15",
+            validFrom: "",
+            validTo: "",
+            link: "",
+            imageUrl: ""
+          }
+        ],
+        bestAcq: {
+          badge: "Top Performer",
+          merchantName: "আর-রহমান ইলেকট্রনিক্স & মোবাইল",
+          winnerName: "ইরফাদুল ইসলাম",
+          merchantNumber: "01812-345678",
+          bmccCode: "BMCC-CTG-0419",
+          location: "আন্দরকিল্লা, কোতোয়ালী, চট্টগ্রাম",
+          imageUrl: ""
+        },
+        sheets: defaultSheets.map(({ id, name }) => ({ id, name })),
+        sheetHistory,
+        forms: [
+          { id: "f-1", title: "New Merchant Acquisition Form", url: "https://docs.google.com/forms/d/e/1NewMerchantAcqDemo/viewform" },
+          { id: "f-2", title: "Daily Visit Attendance Form", url: "https://docs.google.com/forms/d/e/1DailyVisitAttendanceDemo/viewform" },
+          { id: "f-3", title: "QR Code Request Form", url: "https://docs.google.com/forms/d/e/1QRCodeRequestDemo/viewform" },
+          { id: "f-4", title: "Issue & Support Ticket Form", url: "https://docs.google.com/forms/d/e/1IssueSupportTicketDemo/viewform" }
+        ],
+        employees: [
+          {
+            id: "e-1",
+            name: "Rafiqul Hasan",
+            role: "GM",
+            dexterId: "BK-GM-1001",
+            email: "rafiqul.hasan@example.com",
+            mobile: "01711-000101",
+            distribution: "bKash Limited",
+            location: "Head Office, Dhaka",
+            photo: ""
+          },
+          {
+            id: "e-2",
+            name: "Mahmudul Karim",
+            role: "ZM",
+            dexterId: "BK-ZM-2042",
+            email: "mahmudul.karim@example.com",
+            mobile: "01711-000202",
+            distribution: "bKash Limited",
+            location: "Chattogram Zone",
+            photo: ""
+          },
+          {
+            id: "e-3",
+            name: "Nusrat Jahan",
+            role: "AM",
+            dexterId: "BK-AM-3085",
+            email: "nusrat.jahan@example.com",
+            mobile: "01711-000303",
+            distribution: "bKash Limited",
+            location: "Chattogram Metro South",
+            photo: ""
+          },
+          {
+            id: "e-4",
+            name: "মোঃ তানভীর আহমেদ",
+            role: "TM",
+            dexterId: "BK-TM-4119",
+            email: "tanvir.ahmed@example.com",
+            mobile: "01711-000404",
+            distribution: "bKash Limited",
+            location: "কোতোয়ালী ও আন্দরকিল্লা, চট্টগ্রাম",
+            photo: ""
+          },
+          {
+            id: "e-5",
+            name: "সাজ্জাদ হোসেন চৌধুরী",
+            role: "OM",
+            dexterId: "MAM-OM-5012",
+            email: "sajjad.hossain@example.com",
+            mobile: "01819-112233",
+            distribution: "Mam Communication",
+            location: "স্টেশন রোড, কোতোয়ালী, চট্টগ্রাম",
+            photo: ""
+          },
+          {
+            id: "e-6",
+            name: "কামরুল ইসলাম",
+            role: "MDS",
+            dexterId: "MAM-MDS-6024",
+            email: "kamrul.islam@example.com",
+            mobile: "01818-445566",
+            distribution: "Mam Communication",
+            location: "রিয়াজউদ্দিন বাজার, কোতোয়ালী",
+            photo: ""
+          },
+          {
+            id: "e-7",
+            name: "ইরফাদুল ইসলাম",
+            role: "MDO",
+            dexterId: "MAM-MDO-7088",
+            email: "irfadul.islam@example.com",
+            mobile: "01812-345678",
+            distribution: "Mam Communication",
+            location: "আন্দরকিল্লা ও নিউমার্কেট, চট্টগ্রাম",
+            photo: ""
+          }
+        ]
+      };
+    }
+
+    // Application state
+    let portalData = loadLocalData();
+    let selectedSheetDates = {};
+    let employeeSearch = "";
+    let employeeRoleFilter = "ALL";
+    let currentRoute = "home";
+    let adminTab = "branding";
+    let adminUnlocked = false;
+    let calActiveSheetId = null;
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth();
+    let pendingDeleteCallback = null;
+
+    // Cloud refs (when FIREBASE_CONFIG is filled)
+    let fbAuth = null;
+    let fbDb = null;
+    let fbStorage = null;
+
+    if (IS_CLOUD_MODE && window.firebase) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      fbAuth = firebase.auth();
+      fbDb = firebase.firestore();
+      fbStorage = firebase.storage();
+
+      fbDb.collection("portal").doc("main").onSnapshot((doc) => {
+        if (doc.exists && doc.data()) {
+          portalData = doc.data();
+          saveLocalMirror();
+          renderRoute();
+        } else if (fbAuth.currentUser) {
+          persistPortalData();
+        }
+      });
+
+      fbAuth.onAuthStateChanged((user) => {
+        adminUnlocked = Boolean(user);
+        if (currentRoute === "admin") renderAdmin();
+      });
+    }
+
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_DATA_KEY);
+        if (!raw) return createDefaultData();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.branding || !Array.isArray(parsed.sheets)) {
+          return createDefaultData();
+        }
+        return parsed;
+      } catch {
+        return createDefaultData();
+      }
+    }
+
+    function saveLocalMirror() {
+      try {
+        localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(portalData));
+      } catch {
+        showToast("Storage limit reached on device.", "error");
+      }
+    }
+
+    async function persistPortalData() {
+      saveLocalMirror();
+      if (IS_CLOUD_MODE && fbDb) {
+        try {
+          await fbDb.collection("portal").doc("main").set(portalData);
+        } catch (err) {
+          showToast("Cloud sync failed: " + (err.message || "Permission error"), "error");
+        }
+      }
+    }
+
+    // Secure local hash helper (no hardcoded default PIN/Dexter anywhere)
+    async function hashPin(pin, salt) {
+      if (window.crypto && window.crypto.subtle) {
+        const enc = new TextEncoder().encode(`${salt}:${pin}`);
+        const buf = await crypto.subtle.digest("SHA-256", enc);
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      let h = 2166136261;
+      const str = `${salt}:${pin}`;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function getLocalAuth() {
+      try {
+        const raw = localStorage.getItem(STORAGE_AUTH_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function saveLocalAuth(dexterId, pin) {
+      const saltArr = new Uint8Array(12);
+      if (window.crypto && window.crypto.getRandomValues) {
+        crypto.getRandomValues(saltArr);
+      }
+      const salt = Array.from(saltArr).map((b) => b.toString(16).padStart(2, "0")).join("") || String(Date.now());
+      const hash = await hashPin(pin.trim(), salt);
+      localStorage.setItem(
+        STORAGE_AUTH_KEY,
+        JSON.stringify({ dexterId: dexterId.trim().toUpperCase(), salt, hash })
+      );
+    }
+
+    function showToast(msg, type = "info") {
+      const wrap = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      const colorCls = type === "error" ? "bg-rose-600" : type === "success" ? "bg-emerald-600" : "bg-slate-900";
+      el.className = `${colorCls} text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs font-semibold transition-opacity duration-300`;
+      el.textContent = msg;
+      wrap.innerHTML = "";
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function askDelete(title, msg, onConfirm) {
+      document.getElementById("delConfirmTitle").textContent = title;
+      document.getElementById("delConfirmMsg").textContent = msg;
+      pendingDeleteCallback = onConfirm;
+      document.getElementById("deleteConfirmModal").classList.remove("hidden");
+    }
+
+    function refreshChrome() {
+      document.getElementById("headerLogoImg").src = ORIGAMI_BIRD_DATA_URL;
+      const b = portalData.branding;
+      document.getElementById("hdrSiteTitle").textContent = b.title;
+      document.getElementById("hdrSubtitle").textContent = `${b.distribution} • ${b.area}`;
+      document.getElementById("ftrLine1").textContent = `${b.title} Field Operations • ${b.distribution}`;
+      document.getElementById("ftrLine2").textContent = b.area;
+
+      const isAdmin = currentRoute === "admin";
+      document.getElementById("publicHeader").classList.toggle("hidden", isAdmin);
+      document.getElementById("publicFooter").classList.toggle("hidden", isAdmin);
+      document.body.classList.toggle("employees-theme", currentRoute === "employees");
+    }
+
+    function refreshIcons() {
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Navigation & Hash Routing (#employees, #admin, #id/<dexterId>)
+    function handleHashChange() {
+      const h = (location.hash || "").trim();
+      if (h === "#admin") {
+        currentRoute = "admin";
+        closeIdModal();
+        renderRoute();
+        return;
+      }
+      if (h.startsWith("#id/")) {
+        const dexterId = decodeURIComponent(h.slice(4));
+        currentRoute = "employees";
+        renderRoute();
+        const found = portalData.employees.find((e) => e.dexterId.toLowerCase() === dexterId.toLowerCase());
+        if (found) openIdModal(found);
+        return;
+      }
+      if (h === "#employees") {
+        currentRoute = "employees";
+      } else {
+        currentRoute = "home";
+      }
+      renderRoute();
+    }
+
+    function navigateTo(route) {
+      document.getElementById("headerDropdown").classList.add("hidden");
+      if (route === "home") location.hash = "";
+      else location.hash = `#${route}`;
+      currentRoute = route;
+      renderRoute();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderRoute() {
+      refreshChrome();
+      if (currentRoute === "admin") renderAdmin();
+      else if (currentRoute === "employees") renderEmployeesPage();
+      else renderHomePage();
+      refreshIcons();
+    }
+
+    // =====================================================================
+    // HOME PAGE
+    // =====================================================================
+    function renderHomePage() {
+      const b = portalData.branding;
+      const today = getLocalDateStr();
+
+      const guidelinesHtml = portalData.guidelines.map((g) => {
+        const validity = formatValidityText(g.validFrom, g.validTo);
+        const bannerHtml = g.imageUrl
+          ? `<img src="${escapeHtml(safeUrl(g.imageUrl))}" alt="${escapeHtml(g.title)}" class="w-full h-44 sm:h-52 object-cover" />`
+          : "";
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+            ${bannerHtml}
+            <div class="p-4 sm:p-5 flex-1 flex flex-col gap-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="bg-bkash-soft text-bkash text-[11px] font-bold px-2.5 py-0.5 rounded-full">Guideline</span>
+                <span class="text-xs text-slate-500 font-bangla">প্রকাশ: ${escapeHtml(g.publishDate || today)}</span>
+                ${validity ? `<span class="bg-emerald-50 text-emerald-700 text-[11px] font-semibold px-2.5 py-0.5 rounded-full font-bangla">${escapeHtml(validity)}</span>` : ""}
+              </div>
+              <h3 class="font-bold text-slate-900 text-base leading-snug font-bangla">${escapeHtml(g.title)}</h3>
+              <p class="text-sm text-slate-600 leading-relaxed font-bangla flex-1">${escapeHtml(g.details)}</p>
+              ${g.link ? `
+                <a href="${escapeHtml(safeUrl(g.link))}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1 text-bkash font-bold text-xs font-bangla hover:underline mt-1">
+                  <span>বিস্তারিত দেখুন</span>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>` : ""}
+            </div>
+          </article>`;
+      }).join("");
+
+      const ba = portalData.bestAcq;
+      const baPhoto = ba.imageUrl
+        ? `<img src="${escapeHtml(safeUrl(ba.imageUrl))}" alt="${escapeHtml(ba.winnerName)}" class="w-full sm:w-56 h-64 sm:h-56 rounded-2xl object-cover border-4 border-white shadow-lg" />`
+        : `<div class="w-full sm:w-56 h-64 sm:h-56 rounded-2xl border-4 border-white shadow-lg bg-bkash-light flex items-center justify-center text-bkash">
+             <i data-lucide="user" class="w-16 h-16"></i>
+           </div>`;
+
+      const sheetsHtml = portalData.sheets.map((s) => {
+        const selDate = selectedSheetDates[s.id] || today;
+        const url = (portalData.sheetHistory[s.id] || {})[selDate] || "";
+        const hasSheet = Boolean(url);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 flex items-center justify-between gap-3">
+            ${hasSheet
+              ? `<a href="${escapeHtml(safeUrl(url))}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 min-w-0 flex-1 group">`
+              : `<button type="button" data-open-cal="${escapeHtml(s.id)}" class="flex items-center gap-3 min-w-0 flex-1 text-left">`}
+              <div class="w-11 h-11 rounded-xl ${hasSheet ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-400"} flex items-center justify-center shrink-0">
+                <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <h4 class="font-bold text-slate-900 text-sm truncate group-hover:text-emerald-700 transition">${escapeHtml(s.name)}</h4>
+                <p class="text-[11.5px] ${hasSheet ? "text-emerald-600 font-semibold" : "text-slate-500"} flex items-center gap-1 mt-0.5">
+                  <span>${hasSheet ? `Updated: ${escapeHtml(selDate)}` : `${escapeHtml(selDate)} • No sheet`}</span>
+                  ${hasSheet ? `<i data-lucide="external-link" class="w-3 h-3"></i>` : ""}
+                </p>
+              </div>
+            ${hasSheet ? `</a>` : `</button>`}
+
+            <button type="button" data-open-cal="${escapeHtml(s.id)}"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-bold transition ${
+                hasSheet
+                  ? "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100"
+                  : "bg-bkash-soft border-bkash/20 text-bkash hover:bg-bkash-light"
+              }">
+              <i data-lucide="calendar" class="w-4 h-4"></i>
+              <span>${escapeHtml(formatShortDate(selDate))}</span>
+            </button>
+          </div>`;
+      }).join("");
+
+      const formsHtml = portalData.forms.map((f) => `
+        <a href="${escapeHtml(safeUrl(f.url))}" target="_blank" rel="noopener noreferrer"
+           class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center justify-between gap-3 hover:border-bkash/40 transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-bkash-soft text-bkash flex items-center justify-center shrink-0">
+              <i data-lucide="file-text" class="w-5 h-5"></i>
+            </div>
+            <span class="font-bold text-slate-900 text-sm truncate">${escapeHtml(f.title)}</span>
+          </div>
+          <i data-lucide="external-link" class="w-4 h-4 text-bkash shrink-0"></i>
+        </a>`).join("");
+
+      document.getElementById("appMain").innerHTML = `
+        <div class="max-w-5xl mx-auto px-4 py-6 space-y-8">
+          <!-- Hero Banner -->
+          <section class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-bkash-dark text-white p-6 sm:p-8 shadow-xl space-y-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold tracking-wider uppercase">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              ${escapeHtml(b.title)}
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">${escapeHtml(b.distribution)}</h1>
+            <p class="text-sm sm:text-base text-white/90 font-medium">${escapeHtml(b.area)}</p>
+            <p class="text-xs sm:text-sm text-slate-300 font-bangla">${escapeHtml(b.tagline)}</p>
+          </section>
+
+          <!-- Campaign Guidelines -->
+          <section class="space-y-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-1.5 h-6 rounded-full bg-bkash"></span>
+              <h2 class="text-lg font-bold text-slate-900">Campaign Guidelines</h2>
+              <span class="text-xs text-slate-500 font-bangla">(ক্যাম্পেইন গাইডলাইন)</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${guidelinesHtml || `<p class="text-sm text-slate-500">No guidelines posted yet.</p>`}</div>
+          </section>
+
+          <!-- Best Acquisition of the Month -->
+          <section class="space-y-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-1.5 h-6 rounded-full bg-amber-500"></span>
+              <h2 class="text-lg font-bold text-slate-900">Best Acquisition of the Month</h2>
+            </div>
+            <div class="rounded-3xl bg-gradient-to-br from-amber-50 via-orange-50/70 to-bkash-soft border border-amber-200/80 shadow-md p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-6">
+              <div class="relative shrink-0 w-full sm:w-auto">
+                ${baPhoto}
+                <div class="w-11 h-11 rounded-full bg-amber-500 text-white border-4 border-white shadow-lg flex items-center justify-center absolute -top-2 -right-2">
+                  <i data-lucide="trophy" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div class="flex-1 w-full space-y-2.5">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                  <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                  ${escapeHtml(ba.badge || "Top Performer")}
+                </span>
+                <h3 class="text-xl font-extrabold text-slate-900 font-bangla">${escapeHtml(ba.merchantName)}</h3>
+                <p class="text-sm font-semibold text-bkash font-bangla">Winner: ${escapeHtml(ba.winnerName)}</p>
+                <div class="border-t border-amber-200/60 pt-2.5 space-y-1.5 text-sm">
+                  <p class="flex items-center gap-2 text-slate-700"><i data-lucide="phone" class="w-4 h-4 text-bkash"></i><span class="text-slate-500">Merchant Number:</span> <span class="font-mono font-bold text-slate-900">${escapeHtml(ba.merchantNumber)}</span></p>
+                  <p class="flex items-center gap-2 text-slate-700"><i data-lucide="qr-code" class="w-4 h-4 text-bkash"></i><span class="text-slate-500">BMCC Code:</span> <span class="font-mono font-bold text-slate-900">${escapeHtml(ba.bmccCode)}</span></p>
+                  <p class="flex items-center gap-2 text-slate-700 font-bangla"><i data-lucide="map-pin" class="w-4 h-4 text-bkash"></i><span class="text-slate-500 font-sans">Location:</span> <span class="font-semibold text-slate-900">${escapeHtml(ba.location)}</span></p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Excel Sheets & KPI Links -->
+          <section class="space-y-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-1.5 h-6 rounded-full bg-emerald-600"></span>
+              <h2 class="text-lg font-bold text-slate-900">Excel Sheets &amp; KPI Links</h2>
+              <span class="text-xs text-slate-500 font-bangla">(দৈনিক রিপোর্ট)</span>
+            </div>
+            <div class="space-y-3">${sheetsHtml}</div>
+          </section>
+
+          <!-- Google Forms -->
+          <section class="space-y-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-1.5 h-6 rounded-full bg-bkash"></span>
+              <h2 class="text-lg font-bold text-slate-900">Google Forms</h2>
+              <span class="text-xs text-slate-500 font-bangla">(ফিল্ড ফর্মস)</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${formsHtml}</div>
+          </section>
+        </div>`;
+
+      document.querySelectorAll("[data-open-cal]").forEach((btn) => {
+        btn.addEventListener("click", () => openCalendarModal(btn.dataset.openCal));
+      });
+    }
+
+    // =====================================================================
+    // CALENDAR MODAL
+    // =====================================================================
+    function openCalendarModal(sheetId) {
+      calActiveSheetId = sheetId;
+      const selDate = selectedSheetDates[sheetId] || getLocalDateStr();
+      const parts = selDate.split("-");
+      calViewYear = parseInt(parts[0], 10) || new Date().getFullYear();
+      calViewMonth = (parseInt(parts[1], 10) || (new Date().getMonth() + 1)) - 1;
+      renderCalendarModal();
+      document.getElementById("calendarModal").classList.remove("hidden");
+    }
+
+    function renderCalendarModal() {
+      const sheet = portalData.sheets.find((s) => s.id === calActiveSheetId);
+      if (!sheet) return;
+      document.getElementById("calSheetTitle").textContent = sheet.name;
+      const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      document.getElementById("calMonthLabel").textContent = `${monthNames[calViewMonth]} ${calViewYear}`;
+
+      const history = portalData.sheetHistory[sheet.id] || {};
+      const selDate = selectedSheetDates[sheet.id] || getLocalDateStr();
+      const today = getLocalDateStr();
+
+      const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
+      const totalDays = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+
+      let cells = "";
+      for (let i = 0; i < firstDay; i++) cells += `<div></div>`;
+      for (let d = 1; d <= totalDays; d++) {
+        const ds = `${calViewYear}-${String(calViewMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const hasSheet = Boolean(history[ds]);
+        const isSel = ds === selDate;
+        const isToday = ds === today;
+        let cls = "aspect-square rounded-xl text-xs transition flex items-center justify-center border-2 ";
+        if (hasSheet) cls += "bg-emerald-500 text-white font-bold hover:bg-emerald-600 ";
+        else if (isSel) cls += "bg-bkash-light text-bkash font-bold ";
+        else cls += "bg-white text-slate-800 hover:bg-slate-100 ";
+        cls += isSel ? "border-bkash" : isToday ? "border-slate-900" : "border-transparent";
+        cells += `<button type="button" data-cal-day="${ds}" class="${cls}">${d}</button>`;
+      }
+
+      const grid = document.getElementById("calGrid");
+      grid.innerHTML = cells;
+      grid.querySelectorAll("[data-cal-day]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedSheetDates[sheet.id] = btn.dataset.calDay;
+          renderCalendarModal();
+          if (currentRoute === "home") renderHomePage();
+          refreshIcons();
+        });
+      });
+
+      const activeUrl = history[selDate] || "";
+      const bottom = document.getElementById("calBottomCard");
+      bottom.className = activeUrl
+        ? "rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 flex items-center justify-between gap-3"
+        : "rounded-2xl border border-slate-200 bg-slate-50 p-3.5 flex items-center justify-between gap-3";
+      bottom.innerHTML = `
+        <div class="min-w-0">
+          <p class="font-bold text-sm text-slate-900">${escapeHtml(selDate)}</p>
+          <p class="text-[11.5px] ${activeUrl ? "text-emerald-700" : "text-slate-500"}">
+            ${activeUrl ? "Sheet available for this date" : "No sheet uploaded for this date"}
+          </p>
+        </div>
+        ${activeUrl
+          ? `<a href="${escapeHtml(safeUrl(activeUrl))}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0">
+               <span>Open</span>
+               <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+             </a>`
+          : `<span class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-500 font-bold text-xs shrink-0">Empty</span>`}`;
+      refreshIcons();
+    }
+
+    // =====================================================================
+    // EMPLOYEE LIST PAGE (search updates ONLY #employeeGrid!)
+    // =====================================================================
+    function renderEmployeesPage() {
+      const pills = ["ALL", ...ALL_ROLES].map((r) => `
+        <button type="button" data-role-pill="${r}"
+          class="role-pill shrink-0 px-4 py-2 rounded-full text-xs font-bold border transition ${
+            employeeRoleFilter === r
+              ? "bg-bkash text-white border-bkash shadow-sm"
+              : "bg-white text-slate-600 border-slate-200 hover:border-bkash/40"
+          }">${r}</button>`).join("");
+
+      document.getElementById("appMain").innerHTML = `
+        <div class="max-w-5xl mx-auto px-4 py-6 space-y-5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-1.5 h-6 rounded-full bg-bkash"></span>
+            <h2 class="text-lg font-bold text-slate-900">Employee List</h2>
+            <span class="text-xs text-slate-500 font-bangla">(এমপ্লয়ি লিস্ট)</span>
+          </div>
+
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="employeeSearchInput" type="text" value="${escapeHtml(employeeSearch)}"
+              placeholder="Search name, Dexter ID, location, phone..."
+              class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-slate-200 focus:border-bkash focus:outline-none text-sm shadow-sm" />
+          </div>
+
+          <div id="rolePillBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">${pills}</div>
+
+          <div id="employeeGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>`;
+
+      document.getElementById("employeeSearchInput").addEventListener("input", (e) => {
+        employeeSearch = e.target.value;
+        renderEmployeeGridOnly();
+      });
+
+      document.querySelectorAll("[data-role-pill]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          employeeRoleFilter = btn.dataset.rolePill;
+          document.querySelectorAll("[data-role-pill]").forEach((b) => {
+            const active = b.dataset.rolePill === employeeRoleFilter;
+            b.className = `role-pill shrink-0 px-4 py-2 rounded-full text-xs font-bold border transition ${
+              active ? "bg-bkash text-white border-bkash shadow-sm" : "bg-white text-slate-600 border-slate-200 hover:border-bkash/40"
+            }`;
+          });
+          renderEmployeeGridOnly();
+        });
+      });
+
+      renderEmployeeGridOnly();
+    }
+
+    function renderEmployeeGridOnly() {
+      const q = employeeSearch.trim().toLowerCase();
+      const filtered = portalData.employees.filter((emp) => {
+        const matchRole = employeeRoleFilter === "ALL" || emp.role === employeeRoleFilter;
+        const matchQ = !q ||
+          emp.name.toLowerCase().includes(q) ||
+          emp.dexterId.toLowerCase().includes(q) ||
+          emp.location.toLowerCase().includes(q) ||
+          emp.mobile.toLowerCase().includes(q) ||
+          emp.role.toLowerCase().includes(q);
+        return matchRole && matchQ;
+      });
+
+      const grid = document.getElementById("employeeGrid");
+      if (!grid) return;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-8 text-center text-slate-500 text-sm border border-slate-100">No matching employees found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((emp) => {
+        const above = isAboveTm(emp.role);
+        const photoEl = emp.photo
+          ? `<img src="${escapeHtml(safeUrl(emp.photo))}" alt="${escapeHtml(emp.name)}" class="w-[72px] h-[72px] rounded-2xl object-cover shrink-0 border border-slate-100" />`
+          : `<div class="w-[72px] h-[72px] rounded-2xl bg-bkash-light text-bkash flex items-center justify-center shrink-0"><i data-lucide="user" class="w-8 h-8"></i></div>`;
+
+        return `
+          <article class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100/90 flex flex-col">
+            <div class="flex items-center gap-3.5">
+              ${photoEl}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 text-xs">
+                  <span class="font-bold text-bkash">${escapeHtml(emp.role)}</span>
+                  <span class="text-slate-300">·</span>
+                  <span class="font-mono text-slate-500 truncate">${escapeHtml(emp.dexterId)}</span>
+                </div>
+                <h3 class="font-bold text-slate-900 text-[19px] sm:text-xl leading-tight font-bangla truncate mt-0.5">${escapeHtml(emp.name)}</h3>
+                <p class="text-xs text-slate-500">${escapeHtml(ROLE_DESIGNATIONS[emp.role] || emp.role)}</p>
+                ${above ? `<p class="text-xs font-bold text-bkash mt-0.5">bKash Limited</p>` : ""}
+              </div>
+            </div>
+
+            <hr class="border-t border-slate-100 my-4" />
+
+            <div class="space-y-2 text-sm flex-1">
+              ${!above ? `<p><span class="text-slate-500">Distribution:</span> <span class="font-semibold text-slate-900">${escapeHtml(emp.distribution)}</span></p>` : ""}
+              <p class="flex items-center gap-2 font-bangla">
+                <i data-lucide="map-pin" class="w-4 h-4 text-bkash shrink-0"></i>
+                <span class="text-slate-500 font-sans">Location:</span>
+                <span class="text-slate-900 font-medium truncate">${escapeHtml(emp.location)}</span>
+              </p>
+              <a href="tel:${escapeHtml(emp.mobile)}" class="inline-flex items-center gap-2 hover:underline">
+                <i data-lucide="phone" class="w-4 h-4 text-bkash shrink-0"></i>
+                <span class="text-slate-500">Mobile:</span>
+                <span class="font-mono font-semibold text-slate-900">${escapeHtml(emp.mobile)}</span>
+              </a>
+            </div>
+
+            <div class="flex justify-end pt-3">
+              <button type="button" data-view-id="${escapeHtml(emp.dexterId)}"
+                class="inline-flex items-center gap-1.5 text-bkash font-bold text-xs hover:bg-bkash-soft px-3 py-2 rounded-xl transition">
+                <i data-lucide="id-card" class="w-4 h-4"></i>
+                <span>View Digital ID Card</span>
+              </button>
+            </div>
+          </article>`;
+      }).join("");
+
+      grid.querySelectorAll("[data-view-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const emp = portalData.employees.find((e) => e.dexterId === btn.dataset.viewId);
+          if (emp) openIdModal(emp);
+        });
+      });
+      refreshIcons();
+    }
+
+    // =====================================================================
+    // DIGITAL ID CARD MODAL
+    // =====================================================================
+    function openIdModal(emp) {
+      const above = isAboveTm(emp.role);
+      const baseLink = location.href.split("#")[0];
+      const verifiedLink = `${baseLink}#id/${encodeURIComponent(emp.dexterId)}`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(verifiedLink)}`;
+
+      const photoEl = emp.photo
+        ? `<img src="${escapeHtml(safeUrl(emp.photo))}" alt="${escapeHtml(emp.name)}" class="w-20 h-20 rounded-2xl object-cover border-4 border-white shadow-lg bg-white" />`
+        : `<div class="w-20 h-20 rounded-2xl border-4 border-white shadow-lg bg-bkash-light text-bkash flex items-center justify-center"><i data-lucide="user" class="w-9 h-9"></i></div>`;
+
+      document.getElementById("idCardBody").innerHTML = `
+        <div class="relative">
+          <div class="bg-gradient-to-br from-bkash to-bkash-dark text-white px-5 pt-4 pb-12">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="bg-[#222222] w-9 h-9 rounded-lg flex items-center justify-center shrink-0">
+                  <img src="${ORIGAMI_BIRD_DATA_URL}" alt="Logo" class="w-7 h-7 object-contain" />
+                </div>
+                <div class="min-w-0">
+                  <p class="font-bold text-sm truncate">${escapeHtml(portalData.branding.title)}</p>
+                  <p class="text-[11px] text-bkash-light truncate">${above ? "bKash Limited" : escapeHtml(portalData.branding.distribution)}</p>
+                </div>
+              </div>
+              <button type="button" id="idModalCloseBtn" class="no-print w-8 h-8 rounded-lg hover:bg-white/20 flex items-center justify-center">
+                <i data-lucide="x" class="w-5 h-5"></i>
+              </button>
+            </div>
+            <span class="inline-block mt-3 text-[10px] font-bold tracking-wider uppercase bg-white/20 px-2.5 py-0.5 rounded">FIELD OPERATION ID CARD</span>
+          </div>
+          <div class="flex justify-center -mt-10 relative z-10">${photoEl}</div>
+        </div>
+
+        <div class="px-5 pt-3 pb-5 space-y-4">
+          <div class="text-center">
+            <h3 class="text-lg font-extrabold text-slate-900 font-bangla">${escapeHtml(emp.name)}</h3>
+            <p class="text-xs text-slate-500">${escapeHtml(emp.role)} · ${escapeHtml(ROLE_DESIGNATIONS[emp.role] || emp.role)}</p>
+            ${above ? `<p class="text-xs font-bold text-bkash mt-0.5">bKash Limited</p>` : ""}
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2 text-xs">
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Name</span><span class="font-bold text-slate-900 font-bangla text-right">${escapeHtml(emp.name)}</span></div>
+            <div class="border-t border-slate-100"></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Designation</span><span class="font-bold text-slate-900 text-right">${escapeHtml(ROLE_DESIGNATIONS[emp.role] || emp.role)}</span></div>
+            <div class="border-t border-slate-100"></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Dexter ID</span><span class="font-mono font-bold text-slate-900">${escapeHtml(emp.dexterId)}</span></div>
+            ${!above ? `
+              <div class="border-t border-slate-100"></div>
+              <div class="flex justify-between gap-2"><span class="text-slate-500">Distribution Name</span><span class="font-bold text-slate-900 text-right">${escapeHtml(emp.distribution)}</span></div>
+            ` : ""}
+            ${emp.email ? `
+              <div class="border-t border-slate-100"></div>
+              <div class="flex justify-between gap-2"><span class="text-slate-500">Mail</span><a href="mailto:${escapeHtml(emp.email)}" class="font-semibold text-bkash hover:underline truncate text-right">${escapeHtml(emp.email)}</a></div>
+            ` : ""}
+            <div class="border-t border-slate-100"></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-500">Mobile / WhatsApp</span><a href="tel:${escapeHtml(emp.mobile)}" class="font-mono font-bold text-emerald-600">${escapeHtml(emp.mobile)}</a></div>
+          </div>
+
+          <div class="flex flex-col items-center gap-2">
+            <img id="idQrImg" src="${escapeHtml(qrUrl)}" alt="QR Code" class="w-36 h-36 rounded-xl border border-slate-200 p-1.5 bg-white" />
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
+              <i data-lucide="badge-check" class="w-3.5 h-3.5"></i> Verified Field Operations ID
+            </span>
+            <p class="text-[10px] text-slate-400 font-mono truncate max-w-full">${escapeHtml(verifiedLink)}</p>
+          </div>
+
+          <div class="no-print space-y-2 pt-1">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="idPrintBtn" class="py-2.5 rounded-xl bg-bkash text-white font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-bkash-dark">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print ID
+              </button>
+              <a href="${escapeHtml(qrUrl)}" download="bKash_QR_${escapeHtml(emp.dexterId)}.png" target="_blank" rel="noopener noreferrer"
+                 class="py-2.5 rounded-xl border border-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-slate-50">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Download QR
+              </a>
+            </div>
+            <button type="button" id="idCopyLinkBtn" class="w-full py-2.5 rounded-xl border border-bkash/30 text-bkash font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-bkash-soft">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Verified Link
+            </button>
+          </div>
+        </div>`;
+
+      document.getElementById("idCardModal").classList.remove("hidden");
+      document.getElementById("idModalCloseBtn").addEventListener("click", closeIdModal);
+      document.getElementById("idPrintBtn").addEventListener("click", () => window.print());
+      document.getElementById("idCopyLinkBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(verifiedLink);
+          showToast("Verified link copied!", "success");
+        } catch {
+          showToast(verifiedLink);
+        }
+      });
+      refreshIcons();
+    }
+
+    function closeIdModal() {
+      document.getElementById("idCardModal").classList.add("hidden");
+    }
+
+    // =====================================================================
+    // HIDDEN ADMIN PANEL (#admin)
+    // =====================================================================
+    function renderAdmin() {
+      if (!adminUnlocked) {
+        if (IS_CLOUD_MODE) renderCloudLogin();
+        else renderLocalAuthGate();
+        return;
+      }
+
+      const tabs = [
+        ["branding", "Branding"],
+        ["guidelines", "Guidelines"],
+        ["bestacq", "Best Acq"],
+        ["sheets", "Excel Sheets"],
+        ["forms", "Google Forms"],
+        ["employees", "Employees"],
+        ["credentials", "Dexter Code & PIN"]
+      ];
+
+      const statusBadge = IS_CLOUD_MODE
+        ? `<span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-300"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Cloud Live Sync</span>`
+        : `<span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-300"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Local Mode</span>`;
+
+      document.getElementById("appMain").innerHTML = `
+        <div class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+          <div class="max-w-5xl mx-auto px-4 py-3 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <div class="bg-[#222222] w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+                  <img src="${ORIGAMI_BIRD_DATA_URL}" alt="Logo" class="w-7 h-7 object-contain" />
+                </div>
+                <div>
+                  <h1 class="font-bold text-sm leading-tight">Admin Console</h1>
+                  ${statusBadge}
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="admViewSiteBtn" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold">View Site</button>
+                <button type="button" id="admLogoutBtn" class="px-3 py-1.5 rounded-xl bg-bkash hover:bg-bkash-dark text-xs font-bold">Logout</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${tabs.map(([id, label]) => `
+                <button type="button" data-adm-tab="${id}" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+                  adminTab === id ? "bg-bkash text-white" : "bg-white/10 text-slate-200 hover:bg-white/20"
+                }">${label}</button>`).join("")}
+            </div>
+          </div>
+        </div>
+        <div id="adminTabBody" class="max-w-4xl mx-auto px-4 py-6"></div>`;
+
+      document.getElementById("admViewSiteBtn").addEventListener("click", () => navigateTo("home"));
+      document.getElementById("admLogoutBtn").addEventListener("click", async () => {
+        if (IS_CLOUD_MODE && fbAuth) await fbAuth.signOut();
+        adminUnlocked = false;
+        renderAdmin();
+      });
+      document.querySelectorAll("[data-adm-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          adminTab = btn.dataset.admTab;
+          renderAdmin();
+        });
+      });
+
+      const body = document.getElementById("adminTabBody");
+      if (adminTab === "branding") renderAdminBranding(body);
+      else if (adminTab === "guidelines") renderAdminGuidelines(body);
+      else if (adminTab === "bestacq") renderAdminBestAcq(body);
+      else if (adminTab === "sheets") renderAdminSheets(body);
+      else if (adminTab === "forms") renderAdminForms(body);
+      else if (adminTab === "employees") renderAdminEmployees(body);
+      else renderAdminCredentials(body);
+      refreshIcons();
+    }
+
+    function renderLocalAuthGate() {
+      const existing = getLocalAuth();
+      const isSetup = !existing;
+      document.getElementById("appMain").innerHTML = `
+        <div class="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+          <form id="localAuthForm" class="bg-white w-full max-w-sm rounded-3xl shadow-xl border border-slate-100 p-6 space-y-4">
+            <div class="text-center space-y-2">
+              <div class="bg-[#222222] w-14 h-14 rounded-2xl mx-auto flex items-center justify-center">
+                <img src="${ORIGAMI_BIRD_DATA_URL}" alt="Logo" class="w-10 h-10 object-contain" />
+              </div>
+              <h1 class="text-xl font-extrabold text-slate-900">${isSetup ? "Setup Admin Account" : "Admin Sign In"}</h1>
+              <p class="text-xs text-slate-500">${isSetup ? "Create your private Dexter ID and PIN for local device management." : "Enter your Dexter ID and PIN to access the console."}</p>
+            </div>
+            <div id="authErrBox" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 rounded-xl p-3"></div>
+            <input id="authDexter" type="text" placeholder="Dexter ID" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-bkash focus:outline-none text-sm" />
+            <input id="authPin" type="password" placeholder="PIN / Password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-bkash focus:outline-none text-sm" />
+            ${isSetup ? `<input id="authPinConfirm" type="password" placeholder="Confirm PIN / Password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-bkash focus:outline-none text-sm" />` : ""}
+            <button type="submit" class="w-full py-3 rounded-xl bg-bkash hover:bg-bkash-dark text-white font-bold text-sm">${isSetup ? "Save & Unlock Admin" : "Unlock Console"}</button>
+            <button type="button" id="authBackSiteBtn" class="w-full py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs">View Site</button>
+          </form>
+        </div>`;
+
+      document.getElementById("authBackSiteBtn").addEventListener("click", () => navigateTo("home"));
+      document.getElementById("localAuthForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const dexter = document.getElementById("authDexter").value.trim();
+        const pin = document.getElementById("authPin").value.trim();
+        const errBox = document.getElementById("authErrBox");
+        if (isSetup) {
+          const confirm = document.getElementById("authPinConfirm").value.trim();
+          if (dexter.length < 3 || pin.length < 4 || pin !== confirm) {
+            errBox.textContent = "Dexter ID (min 3 chars), PIN (min 4 chars), and confirmation must match.";
+            errBox.classList.remove("hidden");
+            return;
+          }
+          await saveLocalAuth(dexter, pin);
+          adminUnlocked = true;
+          showToast("Admin account created!", "success");
+          renderAdmin();
+        } else {
+          const inputHash = await hashPin(pin, existing.salt);
+          if (dexter.toUpperCase() === existing.dexterId && inputHash === existing.hash) {
+            adminUnlocked = true;
+            renderAdmin();
+          } else {
+            errBox.textContent = "Invalid Dexter ID or PIN.";
+            errBox.classList.remove("hidden");
+          }
+        }
+      });
+    }
+
+    function renderCloudLogin() {
+      document.getElementById("appMain").innerHTML = `
+        <div class="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+          <form id="cloudAuthForm" class="bg-white w-full max-w-sm rounded-3xl shadow-xl border border-slate-100 p-6 space-y-4">
+            <div class="text-center space-y-2">
+              <div class="bg-[#222222] w-14 h-14 rounded-2xl mx-auto flex items-center justify-center">
+                <img src="${ORIGAMI_BIRD_DATA_URL}" alt="Logo" class="w-10 h-10 object-contain" />
+              </div>
+              <h1 class="text-xl font-extrabold text-slate-900">Cloud Admin Login</h1>
+              <p class="text-xs text-slate-500">Sign in with your Firebase Auth email &amp; password.</p>
+            </div>
+            <div id="cloudErrBox" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 rounded-xl p-3"></div>
+            <input id="cloudEmail" type="email" placeholder="Admin Email" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-bkash focus:outline-none text-sm" />
+            <input id="cloudPass" type="password" placeholder="Password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-bkash focus:outline-none text-sm" />
+            <button type="submit" class="w-full py-3 rounded-xl bg-bkash hover:bg-bkash-dark text-white font-bold text-sm">Sign In</button>
+            <button type="button" id="cloudBackBtn" class="w-full py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs">View Site</button>
+          </form>
+        </div>`;
+
+      document.getElementById("cloudBackBtn").addEventListener("click", () => navigateTo("home"));
+      document.getElementById("cloudAuthForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await fbAuth.signInWithEmailAndPassword(
+            document.getElementById("cloudEmail").value.trim(),
+            document.getElementById("cloudPass").value
+          );
+        } catch (err) {
+          const box = document.getElementById("cloudErrBox");
+          box.textContent = err.message || "Sign in failed.";
+          box.classList.remove("hidden");
+        }
+      });
+    }
+
+    // Tab 1: Branding
+    function renderAdminBranding(container) {
+      const b = portalData.branding;
+      container.innerHTML = `
+        <form id="admBrandForm" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
+          <h2 class="font-bold text-slate-900">Branding Settings</h2>
+          <input id="brTitle" value="${escapeHtml(b.title)}" placeholder="Website Title" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          <input id="brDist" value="${escapeHtml(b.distribution)}" placeholder="Distribution Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          <input id="brArea" value="${escapeHtml(b.area)}" placeholder="Area / Location" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          <textarea id="brTagline" rows="2" placeholder="Banner Tagline" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bangla">${escapeHtml(b.tagline)}</textarea>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-bkash text-white font-bold text-sm hover:bg-bkash-dark">Save Branding</button>
+        </form>`;
+
+      document.getElementById("admBrandForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        portalData.branding = {
+          title: document.getElementById("brTitle").value.trim() || "bKash Merchant",
+          distribution: document.getElementById("brDist").value.trim() || "Mam Communication",
+          area: document.getElementById("brArea").value.trim() || "Kotwali Thana, Chattogram",
+          tagline: document.getElementById("brTagline").value.trim()
+        };
+        await persistPortalData();
+        showToast("Branding updated!", "success");
+      });
+    }
+
+    // Tab 2: Guidelines (Image URL/Link only, live Home preview)
+    function renderAdminGuidelines(container, editId = null) {
+      const target = editId ? portalData.guidelines.find((g) => g.id === editId) : null;
+      container.innerHTML = `
+        <div class="space-y-5">
+          <form id="admGuideForm" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
+            <h2 class="font-bold text-slate-900">${target ? "Edit Campaign Guideline" : "Add Campaign Guideline"}</h2>
+            <input id="gdTitle" value="${escapeHtml(target?.title || "")}" placeholder="Title" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bangla" />
+            <textarea id="gdDetails" rows="3" placeholder="Details" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bangla">${escapeHtml(target?.details || "")}</textarea>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="gdPub" type="date" value="${escapeHtml(target?.publishDate || getLocalDateStr())}" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <input id="gdFrom" type="date" value="${escapeHtml(target?.validFrom || "")}" title="Valid From (optional)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <input id="gdTo" type="date" value="${escapeHtml(target?.validTo || "")}" title="Valid To (optional)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <input id="gdLink" type="url" value="${escapeHtml(target?.link || "")}" placeholder="Campaign Link (optional)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <input id="gdImgUrl" type="url" value="${escapeHtml(target?.imageUrl || "")}" placeholder="Image URL / Link (optional)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <div id="gdPreviewWrap" class="${target?.imageUrl ? "" : "hidden"} rounded-2xl overflow-hidden border border-slate-200">
+              <img id="gdPreviewImg" src="${escapeHtml(target?.imageUrl || "")}" alt="Preview" class="w-full h-44 sm:h-52 object-cover" />
+            </div>
+            <div class="flex gap-2">
+              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-bkash text-white font-bold text-sm">${target ? "Update Guideline" : "Add Guideline"}</button>
+              ${target ? `<button type="button" id="gdCancelBtn" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm">Cancel</button>` : ""}
+            </div>
+          </form>
+
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-2.5">
+            <h3 class="font-bold text-slate-900 text-sm">Guidelines (${portalData.guidelines.length})</h3>
+            ${portalData.guidelines.map((g) => `
+              <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-2xl p-3">
+                <div class="min-w-0">
+                  <p class="font-bold text-sm text-slate-900 truncate font-bangla">${escapeHtml(g.title)}</p>
+                  <p class="text-[11px] text-slate-500">${escapeHtml(g.publishDate)}</p>
+                </div>
+                <div class="flex gap-1 shrink-0">
+                  <button type="button" data-gd-edit="${escapeHtml(g.id)}" class="p-2 text-bkash hover:bg-bkash-soft rounded-xl"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                  <button type="button" data-gd-del="${escapeHtml(g.id)}" class="p-2 text-rose-600 hover:bg-rose-50 rounded-xl"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              </div>`).join("")}
+          </div>
+        </div>`;
+
+      document.getElementById("gdImgUrl").addEventListener("input", (e) => {
+        const val = e.target.value.trim();
+        const wrap = document.getElementById("gdPreviewWrap");
+        const img = document.getElementById("gdPreviewImg");
+        if (val) { img.src = safeUrl(val); wrap.classList.remove("hidden"); }
+        else { wrap.classList.add("hidden"); }
+      });
+      if (target) document.getElementById("gdCancelBtn").addEventListener("click", () => renderAdminGuidelines(container));
+
+      document.getElementById("admGuideForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const entry = {
+          id: target ? target.id : `g-${Date.now()}`,
+          title: document.getElementById("gdTitle").value.trim(),
+          details: document.getElementById("gdDetails").value.trim(),
+          publishDate: document.getElementById("gdPub").value || getLocalDateStr(),
+          validFrom: document.getElementById("gdFrom").value,
+          validTo: document.getElementById("gdTo").value,
+          link: document.getElementById("gdLink").value.trim(),
+          imageUrl: document.getElementById("gdImgUrl").value.trim()
+        };
+        if (target) {
+          const i = portalData.guidelines.findIndex((x) => x.id === target.id);
+          if (i >= 0) portalData.guidelines[i] = entry;
+        } else {
+          portalData.guidelines.unshift(entry);
+        }
+        await persistPortalData();
+        showToast("Guideline saved!", "success");
+        renderAdminGuidelines(container);
+        refreshIcons();
+      });
+
+      container.querySelectorAll("[data-gd-edit]").forEach((b) => b.addEventListener("click", () => {
+        renderAdminGuidelines(container, b.dataset.gdEdit); refreshIcons();
+      }));
+      container.querySelectorAll("[data-gd-del]").forEach((b) => b.addEventListener("click", () => {
+        askDelete("Delete Guideline?", "Remove this guideline permanently?", async () => {
+          portalData.guidelines = portalData.guidelines.filter((x) => x.id !== b.dataset.gdDel);
+          await persistPortalData();
+          showToast("Guideline deleted");
+          renderAdminGuidelines(container);
+          refreshIcons();
+        });
+      }));
+    }
+
+    // Tab 3: Best Acquisition (Image URL/Link only, clearable, Home-size preview)
+    function renderAdminBestAcq(container) {
+      const ba = portalData.bestAcq;
+      container.innerHTML = `
+        <form id="admBaForm" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
+          <h2 class="font-bold text-slate-900">Best Acquisition of the Month</h2>
+          <input id="baBadge" value="${escapeHtml(ba.badge)}" placeholder="Badge (e.g. Top Performer)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          <input id="baMerchant" value="${escapeHtml(ba.merchantName)}" placeholder="Merchant Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bangla" />
+          <input id="baWinner" value="${escapeHtml(ba.winnerName)}" placeholder="Winner Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bangla" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="baNum" value="${escapeHtml(ba.merchantNumber)}" placeholder="Merchant Number" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+            <input id="baBmcc" value="${escapeHtml(ba.bmccCode)}" placeholder="BMCC Code" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+          </div>
+          <input id="baLoc" value="${escapeHtml(ba.location)}" placeholder="Location" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bangla" />
+          <div class="flex gap-2">
+            <input id="baImgUrl" type="url" value="${escapeHtml(ba.imageUrl)}" placeholder="Winner Image URL / Link (optional)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <button type="button" id="baClearImg" class="px-3 rounded-xl border border-slate-200 text-rose-600 text-xs font-bold">Clear</button>
+          </div>
+          <div class="flex justify-center pt-2">
+            <img id="baPreviewImg" src="${escapeHtml(ba.imageUrl || "")}" alt="Preview"
+              class="${ba.imageUrl ? "" : "hidden"} w-full sm:w-56 h-64 sm:h-56 rounded-2xl object-cover border-4 border-white shadow-lg" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-bkash text-white font-bold text-sm">Save Best Acquisition</button>
+        </form>`;
+
+      const syncPreview = () => {
+        const val = document.getElementById("baImgUrl").value.trim();
+        const img = document.getElementById("baPreviewImg");
+        if (val) { img.src = safeUrl(val); img.classList.remove("hidden"); }
+        else { img.classList.add("hidden"); }
+      };
+      document.getElementById("baImgUrl").addEventListener("input", syncPreview);
+      document.getElementById("baClearImg").addEventListener("click", () => {
+        document.getElementById("baImgUrl").value = "";
+        syncPreview();
+      });
+      document.getElementById("admBaForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        portalData.bestAcq = {
+          badge: document.getElementById("baBadge").value.trim() || "Top Performer",
+          merchantName: document.getElementById("baMerchant").value.trim(),
+          winnerName: document.getElementById("baWinner").value.trim(),
+          merchantNumber: document.getElementById("baNum").value.trim(),
+          bmccCode: document.getElementById("baBmcc").value.trim(),
+          location: document.getElementById("baLoc").value.trim(),
+          imageUrl: document.getElementById("baImgUrl").value.trim()
+        };
+        await persistPortalData();
+        showToast("Best Acquisition updated!", "success");
+      });
+    }
+
+    // Tab 4: Excel Sheets + Green Update by Date Box
+    function renderAdminSheets(container, activeSheetId = null, editSheetId = null) {
+      const selId = activeSheetId || portalData.sheets[0]?.id || "";
+      const editTarget = editSheetId ? portalData.sheets.find((s) => s.id === editSheetId) : null;
+      const histObj = portalData.sheetHistory[selId] || {};
+      const histDates = Object.keys(histObj).sort().reverse();
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <form id="admHistForm" class="bg-emerald-50 border border-emerald-200 rounded-3xl p-5 space-y-3">
+            <h2 class="font-bold text-emerald-800 flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4"></i> Update Excel Sheet by Date (Calendar)</h2>
+            <select id="shSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-emerald-200 text-sm font-semibold">
+              ${portalData.sheets.map((s) => `<option value="${escapeHtml(s.id)}" ${s.id === selId ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}
+            </select>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="shDate" type="date" value="${getLocalDateStr()}" required class="px-3 py-2.5 rounded-xl bg-white border border-emerald-200 text-sm" />
+              <input id="shUrl" type="url" placeholder="https://docs.google.com/spreadsheets/..." required class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-white border border-emerald-200 text-sm" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Save Date Link</button>
+            <div class="space-y-1.5 pt-2">
+              ${histDates.map((d) => `
+                <div class="bg-white rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <span class="font-mono font-bold text-emerald-700">${escapeHtml(d)}</span>
+                    <p class="text-slate-500 truncate">${escapeHtml(histObj[d])}</p>
+                  </div>
+                  <button type="button" data-hist-del="${escapeHtml(d)}" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>`).join("") || `<p class="text-xs text-emerald-700/70">No dated links for this sheet yet.</p>`}
+            </div>
+          </form>
+
+          <form id="admSheetForm" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="font-bold text-slate-900">${editTarget ? "Edit Excel Sheet" : "Add Excel Sheet"}</h3>
+            <div class="flex gap-2">
+              <input id="newSheetName" value="${escapeHtml(editTarget?.name || "")}" placeholder="Sheet Name" required class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-bkash text-white font-bold text-sm">${editTarget ? "Update" : "Add"}</button>
+            </div>
+          </form>
+
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-2">
+            ${portalData.sheets.map((s) => `
+              <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-2xl p-3">
+                <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(s.name)}</span>
+                <div class="flex gap-1 shrink-0">
+                  <button type="button" data-sh-edit="${escapeHtml(s.id)}" class="p-2 text-bkash hover:bg-bkash-soft rounded-xl"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                  <button type="button" data-sh-del="${escapeHtml(s.id)}" class="p-2 text-rose-600 hover:bg-rose-50 rounded-xl"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              </div>`).join("")}
+          </div>
+        </div>`;
+
+      document.getElementById("shSelect").addEventListener("change", (e) => {
+        renderAdminSheets(container, e.target.value); refreshIcons();
+      });
+      document.getElementById("admHistForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const sid = document.getElementById("shSelect").value;
+        const dt = document.getElementById("shDate").value;
+        const url = document.getElementById("shUrl").value.trim();
+        if (!portalData.sheetHistory[sid]) portalData.sheetHistory[sid] = {};
+        portalData.sheetHistory[sid][dt] = url;
+        selectedSheetDates[sid] = dt;
+        await persistPortalData();
+        showToast(`Saved link for ${dt}!`, "success");
+        renderAdminSheets(container, sid); refreshIcons();
+      });
+      container.querySelectorAll("[data-hist-del]").forEach((b) => b.addEventListener("click", () => {
+        askDelete("Delete Date Entry?", `Remove link for ${b.dataset.histDel}?`, async () => {
+          delete portalData.sheetHistory[selId][b.dataset.histDel];
+          await persistPortalData();
+          renderAdminSheets(container, selId); refreshIcons();
+        });
+      }));
+      document.getElementById("admSheetForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("newSheetName").value.trim();
+        if (editTarget) editTarget.name = name;
+        else {
+          const nid = `sheet-${Date.now()}`;
+          portalData.sheets.push({ id: nid, name });
+          portalData.sheetHistory[nid] = {};
+        }
+        await persistPortalData();
+        showToast("Sheet saved!", "success");
+        renderAdminSheets(container, selId); refreshIcons();
+      });
+      container.querySelectorAll("[data-sh-edit]").forEach((b) => b.addEventListener("click", () => {
+        renderAdminSheets(container, selId, b.dataset.shEdit); refreshIcons();
+      }));
+      container.querySelectorAll("[data-sh-del]").forEach((b) => b.addEventListener("click", () => {
+        askDelete("Delete Sheet?", "Delete this Excel sheet and its history?", async () => {
+          portalData.sheets = portalData.sheets.filter((s) => s.id !== b.dataset.shDel);
+          delete portalData.sheetHistory[b.dataset.shDel];
+          await persistPortalData();
+          renderAdminSheets(container); refreshIcons();
+        });
+      }));
+    }
+
+    // Tab 5: Google Forms
+    function renderAdminForms(container, editId = null) {
+      const target = editId ? portalData.forms.find((f) => f.id === editId) : null;
+      container.innerHTML = `
+        <div class="space-y-5">
+          <form id="admFormItem" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
+            <h2 class="font-bold text-slate-900">${target ? "Edit Google Form" : "Add Google Form"}</h2>
+            <input id="fmTitle" value="${escapeHtml(target?.title || "")}" placeholder="Form Title" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <input id="fmUrl" type="url" value="${escapeHtml(target?.url || "")}" placeholder="https://docs.google.com/forms/..." required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-bkash text-white font-bold text-sm">${target ? "Update Form" : "Add Form"}</button>
+          </form>
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-2">
+            ${portalData.forms.map((f) => `
+              <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-2xl p-3">
+                <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(f.title)}</span>
+                <div class="flex gap-1 shrink-0">
+                  <button type="button" data-fm-edit="${escapeHtml(f.id)}" class="p-2 text-bkash hover:bg-bkash-soft rounded-xl"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                  <button type="button" data-fm-del="${escapeHtml(f.id)}" class="p-2 text-rose-600 hover:bg-rose-50 rounded-xl"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              </div>`).join("")}
+          </div>
+        </div>`;
+
+      document.getElementById("admFormItem").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const entry = {
+          id: target ? target.id : `f-${Date.now()}`,
+          title: document.getElementById("fmTitle").value.trim(),
+          url: document.getElementById("fmUrl").value.trim()
+        };
+        if (target) {
+          const i = portalData.forms.findIndex((x) => x.id === target.id);
+          if (i >= 0) portalData.forms[i] = entry;
+        } else portalData.forms.push(entry);
+        await persistPortalData();
+        showToast("Google Form saved!", "success");
+        renderAdminForms(container); refreshIcons();
+      });
+      container.querySelectorAll("[data-fm-edit]").forEach((b) => b.addEventListener("click", () => {
+        renderAdminForms(container, b.dataset.fmEdit); refreshIcons();
+      }));
+      container.querySelectorAll("[data-fm-del]").forEach((b) => b.addEventListener("click", () => {
+        askDelete("Delete Form?", "Remove this Google Form link?", async () => {
+          portalData.forms = portalData.forms.filter((x) => x.id !== b.dataset.fmDel);
+          await persistPortalData();
+          renderAdminForms(container); refreshIcons();
+        });
+      }));
+    }
+
+    // Canvas JPEG compressor for employee file uploads
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 520;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.8));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Tab 6: Employees (file-only upload, NO URL input!)
+    function renderAdminEmployees(container, editId = null) {
+      const target = editId ? portalData.employees.find((e) => e.id === editId) : null;
+      let pendingPhoto = target?.photo || "";
+      const initRole = target?.role || "MDO";
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <form id="admEmpForm" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
+            <h2 class="font-bold text-slate-900">${target ? "Edit Employee" : "Add Employee (All Roles)"}</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="emName" value="${escapeHtml(target?.name || "")}" placeholder="Employee Name" required class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bangla" />
+              <select id="emRole" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
+                ${ALL_ROLES.map((r) => `<option value="${r}" ${r === initRole ? "selected" : ""}>${r} — ${ROLE_DESIGNATIONS[r]}</option>`).join("")}
+              </select>
+              <input id="emDexter" value="${escapeHtml(target?.dexterId || "")}" placeholder="Dexter ID" required class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+              <input id="emMobile" value="${escapeHtml(target?.mobile || "")}" placeholder="Mobile / WhatsApp" required class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+              <input id="emEmail" type="email" value="${escapeHtml(target?.email || "")}" placeholder="Mail Address (Optional)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <input id="emDist" value="${escapeHtml(isAboveTm(initRole) ? "bKash Limited" : (target?.distribution || portalData.branding.distribution))}" placeholder="Distribution" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <input id="emLoc" value="${escapeHtml(target?.location || "")}" placeholder="Location / Territory" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bangla" />
+            <div class="flex items-center gap-3">
+              <img id="emPhotoPrev" src="${escapeHtml(pendingPhoto)}" alt="Preview" class="${pendingPhoto ? "" : "hidden"} w-14 h-14 rounded-2xl object-cover border border-slate-200" />
+              <label class="px-3.5 py-2 rounded-xl border border-bkash/30 text-bkash bg-bkash-soft text-xs font-bold cursor-pointer hover:bg-bkash-light">
+                Upload Photo (File Only)
+                <input id="emPhotoInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              ${pendingPhoto ? `<button type="button" id="emPhotoClear" class="text-xs text-rose-600 font-semibold">Remove</button>` : ""}
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-bkash text-white font-bold text-sm">${target ? "Update Employee" : "Add Employee"}</button>
+          </form>
+
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-2">
+            ${portalData.employees.map((emp) => `
+              <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-2xl p-3">
+                <div class="min-w-0">
+                  <p class="font-bold text-sm text-slate-900 truncate font-bangla">${escapeHtml(emp.name)}</p>
+                  <p class="text-[11px] font-bold text-bkash">${escapeHtml(emp.role)} · <span class="font-mono text-slate-500">${escapeHtml(emp.dexterId)}</span></p>
+                </div>
+                <div class="flex gap-1 shrink-0">
+                  <button type="button" data-em-card="${escapeHtml(emp.id)}" class="px-2.5 py-1.5 text-emerald-700 bg-emerald-50 rounded-xl text-xs font-bold">Card</button>
+                  <button type="button" data-em-edit="${escapeHtml(emp.id)}" class="p-2 text-bkash hover:bg-bkash-soft rounded-xl"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                  <button type="button" data-em-del="${escapeHtml(emp.id)}" class="p-2 text-rose-600 hover:bg-rose-50 rounded-xl"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              </div>`).join("")}
+          </div>
+        </div>`;
+
+      document.getElementById("emRole").addEventListener("change", (e) => {
+        const distInput = document.getElementById("emDist");
+        if (isAboveTm(e.target.value)) distInput.value = "bKash Limited";
+        else if (distInput.value === "bKash Limited") distInput.value = portalData.branding.distribution;
+      });
+
+      document.getElementById("emPhotoInput").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageFile(file);
+          if (IS_CLOUD_MODE && fbStorage) {
+            const ref = fbStorage.ref(`employees/${Date.now()}.jpg`);
+            await ref.putString(dataUrl, "data_url");
+            pendingPhoto = await ref.getDownloadURL();
+          } else {
+            pendingPhoto = dataUrl;
+          }
+          const prev = document.getElementById("emPhotoPrev");
+          prev.src = pendingPhoto;
+          prev.classList.remove("hidden");
+          showToast("Photo compressed & loaded!", "success");
+        } catch {
+          showToast("Could not process photo.", "error");
+        }
+      });
+
+      document.getElementById("emPhotoClear")?.addEventListener("click", () => {
+        pendingPhoto = "";
+        document.getElementById("emPhotoPrev").classList.add("hidden");
+      });
+
+      document.getElementById("admEmpForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const role = document.getElementById("emRole").value;
+        const entry = {
+          id: target ? target.id : `e-${Date.now()}`,
+          name: document.getElementById("emName").value.trim(),
+          role,
+          dexterId: document.getElementById("emDexter").value.trim().toUpperCase(),
+          mobile: document.getElementById("emMobile").value.trim(),
+          email: document.getElementById("emEmail").value.trim(),
+          distribution: isAboveTm(role) ? "bKash Limited" : (document.getElementById("emDist").value.trim() || portalData.branding.distribution),
+          location: document.getElementById("emLoc").value.trim(),
+          photo: pendingPhoto
+        };
+        if (target) {
+          const i = portalData.employees.findIndex((x) => x.id === target.id);
+          if (i >= 0) portalData.employees[i] = entry;
+        } else portalData.employees.push(entry);
+        await persistPortalData();
+        showToast("Employee saved!", "success");
+        renderAdminEmployees(container); refreshIcons();
+      });
+
+      container.querySelectorAll("[data-em-card]").forEach((b) => b.addEventListener("click", () => {
+        const emp = portalData.employees.find((x) => x.id === b.dataset.emCard);
+        if (emp) openIdModal(emp);
+      }));
+      container.querySelectorAll("[data-em-edit]").forEach((b) => b.addEventListener("click", () => {
+        renderAdminEmployees(container, b.dataset.emEdit); refreshIcons();
+      }));
+      container.querySelectorAll("[data-em-del]").forEach((b) => b.addEventListener("click", () => {
+        askDelete("Delete Employee?", "Remove this employee permanently?", async () => {
+          portalData.employees = portalData.employees.filter((x) => x.id !== b.dataset.emDel);
+          await persistPortalData();
+          renderAdminEmployees(container); refreshIcons();
+        });
+      }));
+    }
+
+    // Tab 7: Dexter Code & PIN
+    function renderAdminCredentials(container) {
+      if (IS_CLOUD_MODE) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-2">
+            <h2 class="font-bold text-slate-900">Firebase Console Authentication</h2>
+            <p class="text-sm text-slate-600">Cloud Live Sync mode uses Firebase Authentication. To change admin email or password, manage users in your Firebase Console → Authentication → Users.</p>
+          </div>`;
+        return;
+      }
+      const existing = getLocalAuth();
+      container.innerHTML = `
+        <form id="admCredForm" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
+          <h2 class="font-bold text-slate-900">Dexter Code &amp; PIN (Local Mode)</h2>
+          <input id="crDexter" value="${escapeHtml(existing?.dexterId || "")}" placeholder="New Dexter ID" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+          <input id="crPin" type="password" placeholder="New PIN / Password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          <input id="crConfirm" type="password" placeholder="Confirm New PIN / Password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-bkash text-white font-bold text-sm">Update Credentials</button>
+        </form>`;
+
+      document.getElementById("admCredForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const d = document.getElementById("crDexter").value.trim();
+        const p = document.getElementById("crPin").value.trim();
+        const c = document.getElementById("crConfirm").value.trim();
+        if (d.length < 3 || p.length < 4 || p !== c) {
+          showToast("Check Dexter ID (min 3) and matching PIN (min 4).", "error");
+          return;
+        }
+        await saveLocalAuth(d, p);
+        showToast("Credentials updated!", "success");
+        document.getElementById("crPin").value = "";
+        document.getElementById("crConfirm").value = "";
+      });
+    }
+
+    // Wire static controls
+    document.getElementById("brandHomeBtn").addEventListener("click", () => navigateTo("home"));
+    document.getElementById("menuToggleBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      document.getElementById("headerDropdown").classList.toggle("hidden");
+    });
+    document.querySelectorAll(".nav-menu-item").forEach((btn) => {
+      btn.addEventListener("click", () => navigateTo(btn.dataset.nav));
+    });
+    document.addEventListener("click", () => {
+      document.getElementById("headerDropdown").classList.add("hidden");
+    });
+    document.getElementById("calCloseBtn").addEventListener("click", () => {
+      document.getElementById("calendarModal").classList.add("hidden");
+    });
+    document.getElementById("calPrevMonth").addEventListener("click", () => {
+      if (calViewMonth === 0) { calViewMonth = 11; calViewYear--; } else calViewMonth--;
+      renderCalendarModal();
+    });
+    document.getElementById("calNextMonth").addEventListener("click", () => {
+      if (calViewMonth === 11) { calViewMonth = 0; calViewYear++; } else calViewMonth++;
+      renderCalendarModal();
+    });
+    document.getElementById("calTodayBtn").addEventListener("click", () => {
+      const now = new Date();
+      calViewYear = now.getFullYear();
+      calViewMonth = now.getMonth();
+      if (calActiveSheetId) selectedSheetDates[calActiveSheetId] = getLocalDateStr(now);
+      renderCalendarModal();
+      if (currentRoute === "home") renderHomePage();
+      refreshIcons();
+    });
+    document.getElementById("delCancelBtn").addEventListener("click", () => {
+      pendingDeleteCallback = null;
+      document.getElementById("deleteConfirmModal").classList.add("hidden");
+    });
+    document.getElementById("delAcceptBtn").addEventListener("click", () => {
+      document.getElementById("deleteConfirmModal").classList.add("hidden");
+      if (pendingDeleteCallback) {
+        const fn = pendingDeleteCallback;
+        pendingDeleteCallback = null;
+        fn();
+      }
+    });
+
+    window.addEventListener("hashchange", handleHashChange);
+    handleHashChange();
+  </script>
+</body>
+</html>
